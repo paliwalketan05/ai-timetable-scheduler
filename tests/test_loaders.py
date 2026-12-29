@@ -165,6 +165,21 @@ def test_preprocessing_report_tracks_row_counts():
     assert report["duplicate_rows_removed"] == 1
     assert report["rows_before"] - report["rows_after"] == 1
 
+
+def test_loader_reports_original_csv_row_after_duplicate():
+    from io import StringIO
+
+    csv_data = StringIO(
+        "record_type,id,name\n"
+        "subject,MAT101,Mathematics\n"
+        "subject,MAT101,Mathematics\n"
+        "unknown,X01,Invalid record\n"
+    )
+
+    with pytest.raises(ValueError, match="^CSV row 4: Unknown record type"):
+        load_timetable_csv(csv_data)
+
+
 def test_loader_can_return_preprocessing_report():
     from io import StringIO
 
