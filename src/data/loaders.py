@@ -268,6 +268,8 @@ def load_timetable_csv(file,return_report=False):
     """Convert a single CSV into a SchedulingProblem."""
 
     df = pd.read_csv(file, dtype=str)
+    # The header is row 1. Keep source row numbers through duplicate removal.
+    df.index = range(2, len(df) + 2)
 
     df, preprocessing_report = preprocess_timetable_dataframe(df)
 
@@ -290,9 +292,7 @@ def load_timetable_csv(file,return_report=False):
     rooms = []
     time_structure = None
 
-    for row_number, row in enumerate(
-        df.to_dict(orient="records"), start=2
-    ):
+    for row_number, row in df.to_dict(orient="index").items():
         kind = row["record_type"]
         record_id = row["id"]
         name = row["name"]
